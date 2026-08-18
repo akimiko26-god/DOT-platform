@@ -13,6 +13,7 @@ import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import Employees from './pages/Employees'
 import AdminPanel from './pages/AdminPanel'
+import Reports from './pages/Reports'
 import Profile from './pages/Profile'
 import CompanyHub from './pages/CompanyHub'
 import PublicCompany from './pages/PublicCompany'
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="profile" element={<Profile />} />
           <Route path="company" element={<CompanyHub />} />
           <Route path="leads" element={<Leads />} />
+          <Route path="reports" element={<Reports />} />
           <Route path="customers" element={<Customers />} />
           <Route path="catalog" element={<CatalogManage />} />
           <Route path="settings" element={<CompanySettings />} />

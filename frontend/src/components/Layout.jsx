@@ -7,6 +7,7 @@ import { useUser } from '../hooks/useUser'
 const NAV = [
   { to: '/app', label: 'Обзор', end: true, perm: null },
   { to: '/app/leads', label: 'Заявки', perm: 'leads' },
+  { to: '/app/reports', label: 'Отчёты', perm: 'leads', ownerOrLeads: true },
   { to: '/app/customers', label: 'CRM', perm: 'crm', alwaysShow: true },
   { to: '/app/catalog', label: 'Каталог', perm: 'catalog', alwaysShow: true },
   { to: '/app/qr', label: 'QR', perm: 'qr', alwaysShow: true },
@@ -23,6 +24,7 @@ export default function Layout() {
   const visible = NAV.filter((item) => {
     if (item.adminOnly) return isAdmin
     if (item.alwaysShow) return true
+    if (item.ownerOrLeads) return isAdmin || perms.role === 'owner' || perms.leads
     if (!item.perm) return true
     if (isAdmin || perms.role === 'owner') return true
     return perms[item.perm] === true

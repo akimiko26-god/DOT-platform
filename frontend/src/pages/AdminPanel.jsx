@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { api } from '../api/client'
+import AdminReports from '../components/AdminReports'
 import { useUser } from '../hooks/useUser'
 
 function OnlineDot({ online }) {
@@ -107,6 +108,7 @@ export default function AdminPanel() {
       <div className="toolbar-row admin-toolbar">
         {[
           ['stats', 'Статистика'],
+          ['reports', 'Отчёты'],
           ['users', 'Пользователи'],
           ['companies', 'Компании'],
           ['logs', 'Журнал'],
@@ -126,6 +128,8 @@ export default function AdminPanel() {
           <div className="card card-padded"><p className="stat-label">Заявок всего</p><p className="stat-value">{stats.leads_total}</p></div>
         </div>
       )}
+
+      {tab === 'reports' && <AdminReports companies={companies} />}
 
       {tab === 'users' && (
         <>

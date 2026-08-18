@@ -88,9 +88,12 @@ export default function Dashboard() {
       )}
 
       <div className="card" style={{ marginTop: '1.5rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
           <h2>Последние заявки</h2>
-          <Link to="/app/leads">Все →</Link>
+          <div style={{ display: 'flex', gap: '0.75rem' }}>
+            <Link to="/app/reports">Отчёты →</Link>
+            <Link to="/app/leads">Все →</Link>
+          </div>
         </div>
         {leads.map((l) => (
           <div key={l.id} style={{ padding: '0.65rem 0', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>

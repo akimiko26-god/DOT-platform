@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import Base, SessionLocal, engine
 from app.migrate import run_migrations
-from app.routers import admin, analytics, auth, catalog, companies, company_slides, customers, employees, leads, public, qr, uploads
+from app.routers import admin, analytics, auth, catalog, companies, company_slides, customers, employees, leads, public, qr, reports, uploads
 from app.spa import mount_spa
 
 app = FastAPI(
@@ -32,6 +32,8 @@ app.include_router(qr.router)
 app.include_router(public.router)
 app.include_router(employees.router)
 app.include_router(admin.router)
+app.include_router(reports.company_router)
+app.include_router(reports.admin_router)
 app.include_router(catalog.admin_router)
 app.include_router(uploads.router)
 
