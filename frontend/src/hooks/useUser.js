@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { api } from '../api/client'
 
-export function useUser() {
+const UserContext = createContext(null)
+
+export function UserProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const initialLoadRef = useRef(true)
@@ -33,5 +35,13 @@ export function useUser() {
     return row?.permissions || {}
   }
 
-  return { user, loading, reload, permsFor, isAdmin: !!user?.is_admin }
+  const value = { user, loading, reload, permsFor, isAdmin: !!user?.is_admin }
+
+  return createElement(UserContext.Provider, { value }, children)
+}
+
+export function useUser() {
+  const ctx = useContext(UserContext)
+  if (!ctx) throw new Error('useUser must be used within UserProvider')
+  return ctx
 }

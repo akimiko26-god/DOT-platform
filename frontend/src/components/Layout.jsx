@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import ProfileMenu from './ProfileMenu'
+import { CompanyProvider } from '../hooks/useCompany'
 import { usePresence } from '../hooks/usePresence'
-import { useUser } from '../hooks/useUser'
+import { UserProvider, useUser } from '../hooks/useUser'
 
 const NAV = [
   { to: '/app', label: 'Обзор', end: true, perm: null },
@@ -14,7 +15,7 @@ const NAV = [
   { to: '/app/admin', label: 'Админ', perm: 'admin', adminOnly: true },
 ]
 
-export default function Layout() {
+function LayoutShell() {
   usePresence()
   const { isAdmin, permsFor } = useUser()
   const companyId = Number(localStorage.getItem('dot_company_id'))
@@ -93,5 +94,15 @@ export default function Layout() {
         <Outlet />
       </main>
     </div>
+  )
+}
+
+export default function Layout() {
+  return (
+    <UserProvider>
+      <CompanyProvider>
+        <LayoutShell />
+      </CompanyProvider>
+    </UserProvider>
   )
 }
