@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 import json
 from sqlalchemy.orm import Session
 
@@ -44,6 +44,7 @@ def _load_customer_leads(db, company_id: int, customer: Customer) -> list:
 def list_customers(
     company_id: int,
     q: str = "",
+    is_vip: str | None = Query(None),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -55,6 +56,10 @@ def list_customers(
             | (Customer.phone.ilike(f"%{q}%"))
             | (Customer.email.ilike(f"%{q}%"))
         )
+    if is_vip in ("true", "1", "yes"):
+        query = query.filter(Customer.is_vip == True)
+    elif is_vip in ("false", "0", "no"):
+        query = query.filter(Customer.is_vip == False)
     return query.order_by(Customer.updated_at.desc()).all()
 
 

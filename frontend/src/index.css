@@ -531,6 +531,14 @@ textarea {
 .customer-card-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .customer-card-head h3 { margin: 0; flex: 1; }
 .customer-vip { border-color: #d4af37; box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.35); }
+.customer-list-card { padding: 0; overflow: hidden; }
+.customer-list-wrap { max-height: min(70vh, 720px); margin: 0; border: none; border-radius: 0; }
+.customer-list-table { min-width: 720px; }
+.customer-list-row { cursor: pointer; transition: background 0.12s; }
+.customer-list-row:hover { background: var(--surface2); }
+.customer-list-row--active { background: var(--surface2); }
+.customer-list-row--vip td:first-child { box-shadow: inset 3px 0 0 #d4af37; }
+.customer-list-hint { font-size: 0.85rem; color: var(--muted); max-width: 280px; }
 .vip-badge {
   display: inline-flex; align-items: center; padding: 0.28rem 0.65rem; border-radius: 6px;
   font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em;
