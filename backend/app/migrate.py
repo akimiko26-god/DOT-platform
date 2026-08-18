@@ -63,6 +63,11 @@ def run_migrations():
             if "is_vip" not in cols:
                 conn.execute(text("ALTER TABLE customers ADD COLUMN is_vip BOOLEAN DEFAULT 0"))
 
+        if "leads" in insp.get_table_names():
+            cols = {c["name"] for c in insp.get_columns("leads")}
+            if "cancel_reason" not in cols:
+                conn.execute(text("ALTER TABLE leads ADD COLUMN cancel_reason TEXT DEFAULT ''"))
+
         from app.database import Base
         from app import models  # noqa: F401
 

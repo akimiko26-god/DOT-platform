@@ -81,6 +81,7 @@ def ensure_demo_extras(db) -> None:
                 message=f"Обращение #{i + 1}.\nИнтересует услуга компании {company.name}.",
                 source=source,
                 status=status,
+                cancel_reason="Клиент передумал / дубль заявки" if status == LeadStatus.cancelled else "",
                 created_at=created,
             )
             db.add(lead)

@@ -32,6 +32,36 @@ def _hex(c: str, default: str) -> str:
     return c[:7] if len(c) >= 7 else default
 
 
+def _rgb(hex_color: str) -> tuple[int, int, int]:
+    h = _hex(hex_color, "#000000").lstrip("#")
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def _luminance(hex_color: str) -> float:
+    r, g, b = _rgb(hex_color)
+    return 0.299 * r + 0.587 * g + 0.114 * b
+
+
+def _contrast_text(text_hex: str, bg_hex: str) -> str:
+    """Подбирает читаемый цвет текста, если заданный сливается с фоном."""
+    text = _hex(text_hex, "#ffffff")
+    bg = _hex(bg_hex, "#1e293b")
+    if abs(_luminance(text) - _luminance(bg)) >= 55:
+        return text
+    return "#ffffff" if _luminance(bg) < 150 else "#111827"
+
+
+def _blend_rgb(bg_hex: str, fg_hex: str, alpha: float = 0.28) -> tuple[int, int, int]:
+    br, bg, bb = _rgb(bg_hex)
+    fr, fg, fb = _rgb(fg_hex)
+    t = max(0.0, min(1.0, alpha))
+    return (
+        int(br + (fr - br) * t),
+        int(bg + (fg - bg) * t),
+        int(bb + (fb - bb) * t),
+    )
+
+
 def _font(size: int):
     paths = [
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
@@ -173,12 +203,16 @@ def render_qr_card(
 
     y_text = header_h + 22
     title = (company_name or "Компания")[:36]
-    draw.text((36, y_text), title, fill=title_color, font=_font(26))
+    title_on_bg = _contrast_text(title_color, bg)
+    draw.text((36, y_text), title, fill=title_on_bg, font=_font(26))
     y_text += 36
     if section_label:
         section = section_label[:48]
-        draw.rounded_rectangle((28, y_text - 4, w - 28, y_text + 34), radius=10, fill=border_color + "33")
-        draw.text((40, y_text), f"→ {section}", fill=subtitle_color, font=_font(20))
+        pill_rgb = _blend_rgb(bg, border_color, 0.32)
+        pill_fill = pill_rgb
+        subtitle_on_pill = _contrast_text(subtitle_color, f"#{pill_rgb[0]:02x}{pill_rgb[1]:02x}{pill_rgb[2]:02x}")
+        draw.rounded_rectangle((28, y_text - 4, w - 28, y_text + 34), radius=10, fill=pill_fill)
+        draw.text((40, y_text), f"→ {section}", fill=subtitle_on_pill, font=_font(20))
         y_text += 44
 
     footer_h = 88 if show_badge else 24

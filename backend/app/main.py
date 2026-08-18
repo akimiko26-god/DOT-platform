@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.config import ensure_persist_dirs
 from app.database import Base, SessionLocal, engine
 from app.migrate import run_migrations
 from app.routers import admin, analytics, auth, catalog, companies, company_slides, customers, employees, leads, public, qr, reports, uploads
@@ -42,6 +43,7 @@ app.include_router(uploads.router)
 def startup():
     from app.bootstrap import ensure_demo_data, ensure_superadmin
 
+    ensure_persist_dirs()
     Base.metadata.create_all(bind=engine)
     run_migrations()
     with SessionLocal() as db:

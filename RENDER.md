@@ -35,6 +35,17 @@
 
 Каждый `git push` в `main` → автодеплой (если включён в Render).
 
+## Сохранение данных (важно)
+
+На Render для **постоянного хранения** БД и загрузок используется диск `/app/backend/persist` (план **Starter** и выше):
+
+- SQLite: `sqlite:////app/backend/persist/dot.db`
+- Загрузки (логотипы, фото каталога): `/app/backend/persist/uploads`
+
+Без диска данные **сбрасываются при каждом redeploy**. После обновления сервиса в Dashboard подключите Disk (1 GB) и пересоберите сервис.
+
+Локально данные хранятся в `backend/dot_local.db` и `backend/uploads/` — не удаляются при перезапуске uvicorn.
+
 ## Переменные (Dashboard → dot-platform → Environment)
 
 | Переменная | Обязательно | Описание |

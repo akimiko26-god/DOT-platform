@@ -137,7 +137,7 @@ def company_report_leads(
     df, dt, st, src = _filter_params(date_from, date_to, status, source)
     leads = _company_leads(db, company_id, df, dt, st, src)
     return {
-        "columns": ["ID", "Клиент", "Телефон", "Email", "Статус", "Источник", "Комментариев", "Создана", "Обновлена", "Сообщение"],
+        "columns": ["ID", "Клиент", "Телефон", "Email", "Статус", "Причина отмены", "Источник", "Комментариев", "Создана", "Обновлена", "Сообщение"],
         "rows": [
             {
                 "id": l.id,
@@ -146,6 +146,7 @@ def company_report_leads(
                 "client_email": l.client_email or "—",
                 "status": l.status.value,
                 "status_label": status_label(l.status),
+                "cancel_reason": l.cancel_reason or "—",
                 "source": l.source.value,
                 "source_label": source_label(l.source),
                 "comments_count": len(l.comments or []),
@@ -278,7 +279,7 @@ def company_export_xlsx(
         rows = [
             [
                 r["id"], r["client_name"], r["client_phone"], r["client_email"],
-                r["status_label"], r["source_label"], r["comments_count"],
+                r["status_label"], r["cancel_reason"], r["source_label"], r["comments_count"],
                 fmt_dt(datetime.fromisoformat(r["created_at"])),
                 fmt_dt(datetime.fromisoformat(r["updated_at"]) if r["updated_at"] else None),
                 r["message"],
@@ -527,7 +528,7 @@ def admin_report_leads(
     leads = _admin_leads(db, df, dt, st, src, company_id)
     company_map = {c.id: c.name for c in db.query(Company).all()}
     return {
-        "columns": ["ID", "Компания", "Клиент", "Телефон", "Статус", "Источник", "Комментариев", "Создана", "Сообщение"],
+        "columns": ["ID", "Компания", "Клиент", "Телефон", "Статус", "Причина отмены", "Источник", "Комментариев", "Создана", "Сообщение"],
         "rows": [
             {
                 "id": l.id,
@@ -535,6 +536,7 @@ def admin_report_leads(
                 "client_name": l.client_name,
                 "client_phone": l.client_phone or "—",
                 "status_label": status_label(l.status),
+                "cancel_reason": l.cancel_reason or "—",
                 "source_label": source_label(l.source),
                 "comments_count": len(l.comments or []),
                 "created_at": l.created_at.isoformat(),
@@ -608,7 +610,7 @@ def admin_export_xlsx(
         rows = [
             [
                 r["id"], r["company_name"], r["client_name"], r["client_phone"],
-                r["status_label"], r["source_label"], r["comments_count"],
+                r["status_label"], r["cancel_reason"], r["source_label"], r["comments_count"],
                 fmt_dt(datetime.fromisoformat(r["created_at"])), r["message"],
             ]
             for r in data["rows"]

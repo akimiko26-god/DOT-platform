@@ -244,6 +244,7 @@ class Lead(Base):
     message = Column(Text, default="")
     source = Column(Enum(LeadSource), default=LeadSource.website)
     status = Column(Enum(LeadStatus), default=LeadStatus.new)
+    cancel_reason = Column(Text, default="")
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 

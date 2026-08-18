@@ -141,6 +141,7 @@ class LeadUpdate(BaseModel):
     client_phone: Optional[str] = None
     client_email: Optional[str] = None
     message: Optional[str] = None
+    cancel_reason: Optional[str] = None
 
 
 class LeadCommentCreate(BaseModel):
@@ -167,6 +168,7 @@ class LeadOut(BaseModel):
     message: str
     source: LeadSource
     status: LeadStatus
+    cancel_reason: str = ""
     created_at: datetime
     updated_at: datetime
     comments: list[LeadCommentOut] = []

@@ -5,16 +5,22 @@ services:
   - type: web
     name: dot-platform
     runtime: docker
-    plan: free
+    plan: starter
     region: frankfurt
     branch: main
     healthCheckPath: /api/health
     autoDeploy: true
+    disk:
+      name: dot-persist
+      mountPath: /app/backend/persist
+      sizeGB: 1
     envVars:
       - key: SECRET_KEY
         generateValue: true
+      - key: PERSIST_DIR
+        value: /app/backend/persist
       - key: DATABASE_URL
-        value: sqlite:////app/backend/data/dot.db
+        value: sqlite:////app/backend/persist/dot.db
       - key: PYTHONUNBUFFERED
         value: "1"
       - key: SEED_DEMO

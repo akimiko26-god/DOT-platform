@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../api/client'
 import FormattedText from '../components/FormattedText'
 import Modal from '../components/Modal'
@@ -282,10 +283,21 @@ export default function Customers() {
             <h4 style={{ marginTop: '1.25rem' }}>История обращений</h4>
             {detail.leads?.length ? detail.leads.map((l) => (
               <div key={l.id} className="history-item">
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span className={`badge badge-${l.status}`}>{STATUS_RU[l.status] || l.status}</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  <span>
+                    <Link to={`/app/leads?lead=${l.id}`} className="lead-history-link">
+                      Заявка #{l.id}
+                    </Link>
+                    {' '}
+                    <span className={`badge badge-${l.status}`}>{STATUS_RU[l.status] || l.status}</span>
+                  </span>
                   <span className="emp-meta">{new Date(l.created_at).toLocaleString('ru')}</span>
                 </div>
+                {l.status === 'cancelled' && l.cancel_reason && (
+                  <p className="lead-cancel-box" style={{ marginTop: '0.35rem' }}>
+                    Причина отмены: {l.cancel_reason}
+                  </p>
+                )}
                 <p style={{ marginTop: '0.35rem' }}>{l.message}</p>
                 {l.comments?.length > 0 && l.comments.map((c) => (
                   <p key={c.id} className="emp-meta" style={{ marginTop: '0.25rem' }}>

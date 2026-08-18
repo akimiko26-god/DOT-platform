@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.auth import get_company_for_user, get_current_user
 from app.database import get_db
-from app.models import CompanyMember, Lead, LeadComment, User
+from app.models import CompanyMember, Lead, LeadComment, LeadStatus, User
 from app.permissions import is_owner
 from app.schemas import LeadCommentCreate, LeadCommentOut, LeadOut, LeadUpdate
 
@@ -20,6 +20,22 @@ def _comment_out(c: LeadComment) -> LeadCommentOut:
     )
 
 
+def _lead_out(lead: Lead) -> LeadOut:
+    return LeadOut(
+        id=lead.id,
+        client_name=lead.client_name,
+        client_phone=lead.client_phone,
+        client_email=lead.client_email,
+        message=lead.message,
+        source=lead.source,
+        status=lead.status,
+        cancel_reason=lead.cancel_reason or "",
+        created_at=lead.created_at,
+        updated_at=lead.updated_at,
+        comments=[_comment_out(c) for c in lead.comments],
+    )
+
+
 @router.get("", response_model=list[LeadOut])
 def list_leads(
     company_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)
@@ -32,23 +48,7 @@ def list_leads(
         .order_by(Lead.created_at.desc())
         .all()
     )
-    result = []
-    for lead in leads:
-        result.append(
-            LeadOut(
-                id=lead.id,
-                client_name=lead.client_name,
-                client_phone=lead.client_phone,
-                client_email=lead.client_email,
-                message=lead.message,
-                source=lead.source,
-                status=lead.status,
-                created_at=lead.created_at,
-                updated_at=lead.updated_at,
-                comments=[_comment_out(c) for c in lead.comments],
-            )
-        )
-    return result
+    return [_lead_out(lead) for lead in leads]
 
 
 @router.get("/{lead_id}", response_model=LeadOut)
@@ -67,18 +67,7 @@ def get_lead(
     )
     if not lead:
         raise HTTPException(status_code=404, detail="Заявка не найдена")
-    return LeadOut(
-        id=lead.id,
-        client_name=lead.client_name,
-        client_phone=lead.client_phone,
-        client_email=lead.client_email,
-        message=lead.message,
-        source=lead.source,
-        status=lead.status,
-        created_at=lead.created_at,
-        updated_at=lead.updated_at,
-        comments=[_comment_out(c) for c in lead.comments],
-    )
+    return _lead_out(lead)
 
 
 @router.patch("/{lead_id}", response_model=LeadOut)
@@ -93,7 +82,19 @@ def update_lead(
     lead = db.query(Lead).filter(Lead.id == lead_id, Lead.company_id == company_id).first()
     if not lead:
         raise HTTPException(status_code=404, detail="Заявка не найдена")
-    for key, value in data.model_dump(exclude_unset=True).items():
+
+    payload = data.model_dump(exclude_unset=True)
+    new_status = payload.get("status", lead.status)
+
+    if new_status == LeadStatus.cancelled:
+        reason = (payload.get("cancel_reason") if "cancel_reason" in payload else lead.cancel_reason) or ""
+        if len(reason.strip()) < 3:
+            raise HTTPException(status_code=400, detail="Укажите причину отмены (не менее 3 символов)")
+        payload["cancel_reason"] = reason.strip()
+    elif "status" in payload and payload["status"] != LeadStatus.cancelled:
+        payload["cancel_reason"] = ""
+
+    for key, value in payload.items():
         setattr(lead, key, value)
     db.commit()
     return get_lead(company_id, lead_id, user, db)

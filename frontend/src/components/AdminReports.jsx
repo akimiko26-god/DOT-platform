@@ -98,9 +98,11 @@ export default function AdminReports({ companies = [] }) {
   ]
 
   const leadColumns = [
+    { key: 'id', label: 'ID' },
     { key: 'company_name', label: 'Компания' },
     { key: 'client_name', label: 'Клиент' },
     { key: 'status_label', label: 'Статус' },
+    { key: 'cancel_reason', label: 'Причина отмены', className: 'cell-break' },
     { key: 'source_label', label: 'Источник' },
     { key: 'comments_count', label: 'Коммент.' },
     { key: 'created_at', label: 'Создана', render: fmtReportDate },

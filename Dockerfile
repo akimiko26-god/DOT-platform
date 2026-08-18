@@ -15,7 +15,8 @@ COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ ./
 COPY --from=frontend /build/dist /app/frontend/dist
-RUN mkdir -p /app/backend/data /app/backend/uploads
-ENV DATABASE_URL=sqlite:////app/backend/data/dot.db
+RUN mkdir -p /app/backend/persist/uploads /app/backend/data
+ENV PERSIST_DIR=/app/backend/persist
+ENV DATABASE_URL=sqlite:////app/backend/persist/dot.db
 EXPOSE 8000
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

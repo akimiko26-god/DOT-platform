@@ -18,6 +18,7 @@ def _default_frontend_url() -> str:
 
 class Settings(BaseSettings):
     database_url: str = "sqlite:///./dot_local.db"
+    persist_dir: str = ""
     secret_key: str = "change-me-in-production-use-long-random-string"
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 24 * 7
@@ -44,3 +45,23 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+
+def get_persist_dir() -> Path:
+    if settings.persist_dir.strip():
+        return Path(settings.persist_dir.strip())
+    return _BACKEND_DIR
+
+
+def get_upload_root() -> Path:
+    return get_persist_dir() / "uploads"
+
+
+def ensure_persist_dirs() -> None:
+    root = get_persist_dir()
+    root.mkdir(parents=True, exist_ok=True)
+    get_upload_root().mkdir(parents=True, exist_ok=True)
+    if settings.database_url.startswith("sqlite"):
+        db_path = settings.database_url.replace("sqlite:///", "")
+        if db_path and not db_path.startswith(":memory"):
+            Path(db_path).parent.mkdir(parents=True, exist_ok=True)
