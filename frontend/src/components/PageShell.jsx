@@ -12,7 +12,16 @@ export default function PageShell({
   moduleName,
   children,
 }) {
-  if (loading) return <p>Загрузка…</p>
+  const initialLoad = loading && !companies.length
+
+  if (initialLoad) {
+    return (
+      <div>
+        {title && <h1 className="page-title">{title}</h1>}
+        <p className="page-loading text-muted">Загрузка…</p>
+      </div>
+    )
+  }
 
   if (error) {
     return (

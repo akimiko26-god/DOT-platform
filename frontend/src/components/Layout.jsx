@@ -90,7 +90,7 @@ export default function Layout() {
       )}
 
       <main className="container app-main">
-        <Outlet key={companyId ?? 'none'} />
+        <Outlet />
       </main>
     </div>
   )

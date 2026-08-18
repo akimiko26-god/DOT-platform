@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../api/client'
 
 function validId(id) {
@@ -13,9 +13,10 @@ export function useCompany() {
   })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const initialLoadRef = useRef(true)
 
   const reload = useCallback(() => {
-    setLoading(true)
+    if (initialLoadRef.current) setLoading(true)
     setError('')
     return api('/companies')
       .then((list) => {
@@ -29,7 +30,10 @@ export function useCompany() {
         else localStorage.removeItem('dot_company_id')
       })
       .catch((e) => setError(e.message))
-      .finally(() => setLoading(false))
+      .finally(() => {
+        setLoading(false)
+        initialLoadRef.current = false
+      })
   }, [])
 
   useEffect(() => {

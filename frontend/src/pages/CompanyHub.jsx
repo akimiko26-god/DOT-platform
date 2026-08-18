@@ -29,7 +29,7 @@ export default function CompanyHub() {
     })
   }
 
-  if (loading) return <p>Загрузка…</p>
+  if (loading && !companies.length) return <p>Загрузка…</p>
   if (error) return <p style={{ color: 'var(--danger)' }}>{error}</p>
 
   return (

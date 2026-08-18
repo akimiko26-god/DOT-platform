@@ -98,7 +98,7 @@ export default function Leads() {
     load()
   }
 
-  if (loading) return <p className="page-empty">Загрузка…</p>
+  if (loading && !companies.length) return <p className="page-empty">Загрузка…</p>
 
   return (
     <div>

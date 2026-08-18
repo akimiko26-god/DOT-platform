@@ -23,7 +23,7 @@ export default function Dashboard() {
     api('/analytics/overview').then(setOverview)
   }, [companyId])
 
-  if (loading) return <p>Загрузка…</p>
+  if (loading && !companies.length) return <p>Загрузка…</p>
   if (!companies.length) {
     return (
       <div className="card">

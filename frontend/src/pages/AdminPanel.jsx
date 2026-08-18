@@ -48,7 +48,7 @@ export default function AdminPanel() {
     loadLogs()
   }, [isAdmin, loadUsers, loadLogs])
 
-  if (loading) return <p className="page-empty">Загрузка…</p>
+  if (loading && !user) return <p className="page-empty">Загрузка…</p>
   if (!isAdmin) return <Navigate to="/app" replace />
 
   const toggleUser = async (u, field) => {

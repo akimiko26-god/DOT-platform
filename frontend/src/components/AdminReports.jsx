@@ -4,11 +4,10 @@ import { downloadReport } from '../api/reports'
 import ReportTable, { ReportKpiGrid } from '../components/ReportTable'
 import {
   ACTIVE_OPTIONS,
-  defaultDateFrom,
+  defaultAdminReportFilters,
   fmtReportDate,
   SOURCE_OPTIONS,
   STATUS_OPTIONS,
-  todayIso,
 } from '../utils/reports'
 
 const TABS = [
@@ -21,17 +20,12 @@ const TABS = [
 
 export default function AdminReports({ companies = [] }) {
   const [tab, setTab] = useState('summary')
-  const [filters, setFilters] = useState({
-    date_from: defaultDateFrom(),
-    date_to: todayIso(),
-    status: '',
-    source: '',
-    company_id: '',
-    is_active: '',
-  })
-  const [data, setData] = useState(null)
+  const [filters, setFilters] = useState(defaultAdminReportFilters())
+  const [dataByTab, setDataByTab] = useState({})
   const [busy, setBusy] = useState(false)
   const [loadError, setLoadError] = useState('')
+
+  const data = dataByTab[tab]
 
   const queryParams = {
     date_from: filters.date_from,
@@ -50,12 +44,14 @@ export default function AdminReports({ companies = [] }) {
     const q = qs.toString()
     const path = `/admin/reports/${tab}${q ? `?${q}` : ''}`
     api(path)
-      .then(setData)
+      .then((result) => setDataByTab((prev) => ({ ...prev, [tab]: result })))
       .catch((e) => setLoadError(e.message))
       .finally(() => setBusy(false))
   }, [tab, filters.date_from, filters.date_to, filters.status, filters.source, filters.company_id, filters.is_active])
 
   useEffect(load, [load])
+
+  const resetFilters = () => setFilters(defaultAdminReportFilters())
 
   const exportXlsx = async () => {
     try {
@@ -108,6 +104,12 @@ export default function AdminReports({ companies = [] }) {
     { key: 'created_at', label: 'Создана', render: fmtReportDate },
     { key: 'message', label: 'Сообщение', className: 'cell-break' },
   ]
+
+  const hasTabData = (() => {
+    if (!data) return false
+    if (tab === 'summary') return !!data.kpis
+    return Array.isArray(data.rows)
+  })()
 
   return (
     <div>
@@ -178,10 +180,11 @@ export default function AdminReports({ companies = [] }) {
           )}
         </div>
         <div className="report-actions">
-          <button type="button" className="btn btn-outline" onClick={load} disabled={busy}>
-            {busy ? 'Загрузка…' : 'Обновить'}
+          {busy && <span className="report-busy-hint" aria-live="polite">Обновление…</span>}
+          <button type="button" className="btn btn-outline" onClick={resetFilters}>
+            Сброс фильтров
           </button>
-          <button type="button" className="btn" onClick={exportXlsx} disabled={busy}>
+          <button type="button" className="btn" onClick={exportXlsx} disabled={busy || !hasTabData}>
             Скачать XLSX
           </button>
         </div>
@@ -197,46 +200,50 @@ export default function AdminReports({ companies = [] }) {
 
       {loadError && <p className="report-error">{loadError}</p>}
 
-      {tab === 'summary' && data?.kpis && (
-        <ReportKpiGrid items={[
-          { label: 'Пользователей', value: data.kpis.users_total },
-          { label: 'Компаний', value: data.kpis.companies_total },
-          { label: 'Сотрудников', value: data.kpis.employees_total },
-          { label: 'Клиентов CRM', value: data.kpis.customers_total },
-          { label: 'Заявок за период', value: data.kpis.total },
-          { label: 'Отработано', value: data.kpis.processed },
-          { label: 'Выполнено', value: data.kpis.done },
-          { label: 'Доля выполненных', value: `${data.kpis.completion_rate}%` },
-        ]} />
-      )}
+      <div className={busy ? 'report-content report-content--busy' : 'report-content'}>
+        {!hasTabData && busy && <p className="panel-empty">Загрузка отчёта…</p>}
 
-      {tab === 'owners' && data?.rows && (
-        <div className="card card-padded report-section">
-          <h3>Владельцы ({data.rows.length})</h3>
-          <ReportTable columns={ownerColumns} rows={data.rows} />
-        </div>
-      )}
+        {tab === 'summary' && data?.kpis && (
+          <ReportKpiGrid items={[
+            { label: 'Пользователей', value: data.kpis.users_total },
+            { label: 'Компаний', value: data.kpis.companies_total },
+            { label: 'Сотрудников', value: data.kpis.employees_total },
+            { label: 'Клиентов CRM', value: data.kpis.customers_total },
+            { label: 'Заявок за период', value: data.kpis.total },
+            { label: 'Отработано', value: data.kpis.processed },
+            { label: 'Выполнено', value: data.kpis.done },
+            { label: 'Доля выполненных', value: `${data.kpis.completion_rate}%` },
+          ]} />
+        )}
 
-      {tab === 'companies' && data?.rows && (
-        <div className="card card-padded report-section">
-          <h3>Компании ({data.rows.length})</h3>
-          <ReportTable columns={companyColumns} rows={data.rows} />
-        </div>
-      )}
+        {tab === 'owners' && data?.rows && (
+          <div className="card card-padded report-section">
+            <h3>Владельцы ({data.rows.length})</h3>
+            <ReportTable columns={ownerColumns} rows={data.rows} />
+          </div>
+        )}
 
-      {tab === 'employees' && data?.rows && (
-        <div className="card card-padded report-section">
-          <h3>Сотрудники ({data.rows.length})</h3>
-          <ReportTable columns={employeeColumns} rows={data.rows} />
-        </div>
-      )}
+        {tab === 'companies' && data?.rows && (
+          <div className="card card-padded report-section">
+            <h3>Компании ({data.rows.length})</h3>
+            <ReportTable columns={companyColumns} rows={data.rows} />
+          </div>
+        )}
 
-      {tab === 'leads' && data?.rows && (
-        <div className="card card-padded report-section">
-          <h3>Заявки платформы ({data.rows.length})</h3>
-          <ReportTable columns={leadColumns} rows={data.rows} />
-        </div>
-      )}
+        {tab === 'employees' && data?.rows && (
+          <div className="card card-padded report-section">
+            <h3>Сотрудники ({data.rows.length})</h3>
+            <ReportTable columns={employeeColumns} rows={data.rows} />
+          </div>
+        )}
+
+        {tab === 'leads' && data?.rows && (
+          <div className="card card-padded report-section">
+            <h3>Заявки платформы ({data.rows.length})</h3>
+            <ReportTable columns={leadColumns} rows={data.rows} />
+          </div>
+        )}
+      </div>
     </div>
   )
 }

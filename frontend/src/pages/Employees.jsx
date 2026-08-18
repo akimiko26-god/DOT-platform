@@ -28,7 +28,7 @@ function fmtSeen(dt) {
 
 export default function Employees() {
   const { companies, companyId, select, loading, error } = useCompany()
-  const { isAdmin, permsFor, loading: userLoading } = useUser()
+  const { isAdmin, permsFor, loading: userLoading, user } = useUser()
   const perms = permsFor(companyId)
   const canManage = isAdmin || perms.role === 'owner' || perms.employees === true
 
@@ -96,7 +96,7 @@ export default function Employees() {
     load()
   }
 
-  if (userLoading || loading) return <p>Загрузка…</p>
+  if ((userLoading && !user) || (loading && !companies.length)) return <p>Загрузка…</p>
 
   if (!canManage) {
     return (
