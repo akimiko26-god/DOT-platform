@@ -1193,6 +1193,15 @@ textarea {
   border-radius: 8px;
   background: rgba(232, 93, 93, 0.08);
 }
+.report-busy-hint {
+  color: var(--muted);
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+.report-content--busy {
+  opacity: 0.72;
+  transition: opacity 0.15s ease;
+}
 .filter-bar { margin-bottom: 1rem; }
 .filter-bar .field { margin-bottom: 0.75rem; }
 

@@ -22,6 +22,23 @@ export function todayIso() {
   return new Date().toISOString().slice(0, 10)
 }
 
+export function defaultReportFilters() {
+  return {
+    date_from: defaultDateFrom(),
+    date_to: todayIso(),
+    status: '',
+    source: '',
+  }
+}
+
+export function defaultAdminReportFilters() {
+  return {
+    ...defaultReportFilters(),
+    company_id: '',
+    is_active: '',
+  }
+}
+
 export const STATUS_OPTIONS = [
   ['', 'Все статусы'],
   ['new', 'Новая'],

@@ -106,7 +106,7 @@ export default function ProfileMenu() {
                   type="button"
                   className={c.id === companyId ? 'active' : ''}
                   onClick={() => {
-                    select(c.id, { reload: true })
+                    select(c.id)
                     setOpen(false)
                   }}
                 >

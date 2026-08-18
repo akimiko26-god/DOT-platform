@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useState } from 'react'
+import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { api } from '../api/client'
 
 function validId(id) {
   return Number.isFinite(id) && id > 0
 }
 
-export function useCompany() {
+const CompanyContext = createContext(null)
+
+export function CompanyProvider({ children }) {
   const [companies, setCompanies] = useState([])
   const [companyId, setCompanyId] = useState(() => {
     const raw = Number(localStorage.getItem('dot_company_id'))
@@ -13,9 +15,10 @@ export function useCompany() {
   })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const initialLoadRef = useRef(true)
 
   const reload = useCallback(() => {
-    setLoading(true)
+    if (initialLoadRef.current) setLoading(true)
     setError('')
     return api('/companies')
       .then((list) => {
@@ -29,23 +32,31 @@ export function useCompany() {
         else localStorage.removeItem('dot_company_id')
       })
       .catch((e) => setError(e.message))
-      .finally(() => setLoading(false))
+      .finally(() => {
+        setLoading(false)
+        initialLoadRef.current = false
+      })
   }, [])
 
   useEffect(() => {
     reload()
   }, [reload])
 
-  const select = (id, options = {}) => {
+  const select = (id) => {
     if (!validId(id)) return
     setCompanyId(id)
     localStorage.setItem('dot_company_id', String(id))
-    if (options.reload) {
-      window.location.reload()
-    }
   }
 
   const company = companies.find((c) => c.id === companyId)
 
-  return { companies, company, companyId, select, loading, error, setCompanies, reload }
+  const value = { companies, company, companyId, select, loading, error, setCompanies, reload }
+
+  return createElement(CompanyContext.Provider, { value }, children)
+}
+
+export function useCompany() {
+  const ctx = useContext(CompanyContext)
+  if (!ctx) throw new Error('useCompany must be used within CompanyProvider')
+  return ctx
 }

@@ -68,7 +68,7 @@ export default function CompanySettings() {
     setTimeout(() => setSaved(false), 2000)
   }
 
-  if (loading) return <p className="page-empty">Загрузка…</p>
+  if (loading && !companies.length) return <p className="page-empty">Загрузка…</p>
 
   return (
     <div>
